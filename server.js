@@ -4,19 +4,19 @@
 // in memory (swap the "DATA STORE" section for a real DB
 // like MySQL/MongoDB later without touching the routes).
 // ============================================================
-
+ 
 const express = require("express");
 const path = require("path");
 const cors = require("cors");
 require("./config");
-const Menu = require("./models/Menu");  
+const Menu = require("./models/menu");  
 const Order = require("./models/Order");
 const User = require("./models/User");
 const Rating = require("./models/Rating");
 const bcrypt = require("bcrypt");
 const app = express();
 const PORT = process.env.PORT || 3000;
-
+ 
 // The mobile app loads its HTML/JS from inside the device, not from this
 // server, so its requests come from a different "origin". CORS has to be
 // enabled or the browser/webview inside the app will block every request.
@@ -46,10 +46,10 @@ let menu = [
   { id: 14, name: "Filter Coffee", desc: "Strong South Indian filter coffee", price: 35, category: "Beverages", veg: true, timesOrdered: 0 },
   { id: 15, name: "Fresh Lime Soda", desc: "Sweet, salted, or plain — served chilled", price: 50, category: "Beverages", veg: true, timesOrdered: 0 },
 ];
-
+ 
 let orders = [];
 let nextOrderId = 1;
-
+ 
 // ------------------------------------------------------------
 // BUSINESS RULES (the "automation" — tweak freely)
 // ------------------------------------------------------------
@@ -57,7 +57,7 @@ const DISCOUNT_THRESHOLD = 1000; // auto 10% off orders at/above this subtotal
 const DISCOUNT_RATE = 0.10;
 const GST_RATE = 0.05;
 const LOYALTY_RUPEES_PER_POINT = 50; // 1 loyalty point per ₹50 spent
-
+ 
 async function computeBill(items) {
   const lineItems = await Promise.all(items.map(async ({ id, qty }) => {
     const item = await Menu.findOne({ id: id });
@@ -71,7 +71,7 @@ async function computeBill(items) {
       lineTotal: item.price * qty,
     };
   }));
-
+ 
   const subtotal = lineItems.reduce((sum, li) => sum + li.lineTotal, 0);
   const discountApplied = subtotal >= DISCOUNT_THRESHOLD;
   const discount = discountApplied ? Math.round(subtotal * DISCOUNT_RATE) : 0;
@@ -79,14 +79,14 @@ async function computeBill(items) {
   const tax = Math.round(taxableAmount * GST_RATE);
   const grandTotal = taxableAmount + tax;
   const loyaltyPoints = Math.floor(grandTotal / LOYALTY_RUPEES_PER_POINT);
-
+ 
   return { lineItems, subtotal, discountApplied, discount, tax, grandTotal, loyaltyPoints };
 }
-
+ 
 // ------------------------------------------------------------
 // ROUTES
 // ------------------------------------------------------------
-
+ 
 // GET /api/menu — full menu list
 app.get("/api/menu", async (req, res) => {
   try {
@@ -96,110 +96,116 @@ app.get("/api/menu", async (req, res) => {
     res.status(500).json({ error: err.message });
   }
 });
+ 
+// POST /api/menu — add a new menu item
 app.post("/api/menu", async (req, res) => {
-    app.put("/api/menu/:id", async (req, res) => {
-
-    app.delete("/api/menu/:id", async (req, res) => {
-
     try {
-
-        const id = Number(req.params.id);
-
-        console.log("Delete Request ID:", id);
-
-        const menuItem = await Menu.findOne({ id: id });
-
-        console.log("Found Item:", menuItem);
-
-        if (!menuItem) {
-
-            return res.status(404).json({
-                message: "Menu item not found"
-            });
-
-        }
-
-        await Menu.deleteOne({ id: id });
-
-        res.json({
-            message: "Menu item deleted successfully"
-        });
-
-    } catch (err) {
-
-        console.error(err);
-
-        res.status(500).json({
-            error: err.message
-        });
-
-    }
-
-});
-    try {
-
-        await Menu.updateOne(
-
-            { id: Number(req.params.id) },
-
-            { $set: req.body }
-
-        );
-
-        res.json({
-            success: true,
-            message: "Menu updated successfully"
-        });
-
-    } catch (err) {
-
-        res.status(500).json({
-            success: false,
-            error: err.message
-        });
-
-    }
-
-});
-    try {
-
+ 
         const menuItem = new Menu(req.body);
-
+ 
         await menuItem.save();
-
+ 
         res.json({
             success: true,
             message: "Menu item added successfully"
         });
-
+ 
     } catch (err) {
-
+ 
         res.status(500).json({
             success: false,
             error: err.message
         });
-
+ 
     }
-
+ 
 });
-app.post("/api/bill/preview", async (req, res) => {   // <-- async add చెయ్యి ఇక్కడ
+ 
+// PUT /api/menu/:id — update a menu item
+app.put("/api/menu/:id", async (req, res) => {
+    try {
+ 
+        await Menu.updateOne(
+ 
+            { id: Number(req.params.id) },
+ 
+            { $set: req.body }
+ 
+        );
+ 
+        res.json({
+            success: true,
+            message: "Menu updated successfully"
+        });
+ 
+    } catch (err) {
+ 
+        res.status(500).json({
+            success: false,
+            error: err.message
+        });
+ 
+    }
+ 
+});
+ 
+// DELETE /api/menu/:id — delete a menu item
+app.delete("/api/menu/:id", async (req, res) => {
+ 
+    try {
+ 
+        const id = Number(req.params.id);
+ 
+        console.log("Delete Request ID:", id);
+ 
+        const menuItem = await Menu.findOne({ id: id });
+ 
+        console.log("Found Item:", menuItem);
+ 
+        if (!menuItem) {
+ 
+            return res.status(404).json({
+                message: "Menu item not found"
+            });
+ 
+        }
+ 
+        await Menu.deleteOne({ id: id });
+ 
+        res.json({
+            message: "Menu item deleted successfully"
+        });
+ 
+    } catch (err) {
+ 
+        console.error(err);
+ 
+        res.status(500).json({
+            error: err.message
+        });
+ 
+    }
+ 
+});
+ 
+app.post("/api/bill/preview", async (req, res) => {
   try {
     const { items } = req.body;
     console.log("Items received:", items);
-
+ 
     if (!Array.isArray(items) || items.length === 0) {
       return res.status(400).json({ error: "No items provided" });
     }
-
-    const bill = await computeBill(items);   // ఇది సరైనదే
+ 
+    const bill = await computeBill(items);
     res.json(bill);
-
+ 
   } catch (err) {
     console.error("Bill Error:", err);
     res.status(400).json({ error: err.message });
   }
 });
-
+ 
 // POST /api/orders — place an order (saves it + snapshot of the bill)
 app.post("/api/orders", async (req, res) => {
   try {
@@ -207,17 +213,17 @@ app.post("/api/orders", async (req, res) => {
     if (!Array.isArray(items) || items.length === 0) {
       return res.status(400).json({ error: "Cannot place an empty order" });
     }
-    const bill = await computeBill(items);   // ఇక్కడ కూడా await add చెయ్యి
-
+    const bill = await computeBill(items);
+ 
     for (const { id, qty } of items) {
-
+ 
   const result = await Menu.updateOne(
     { id: id },
     { $inc: { timesOrdered: qty } }
 );
-
+ 
 console.log("Menu Update Result:", result);
-
+ 
 }
     const order = {
   id: nextOrderId++,
@@ -240,7 +246,7 @@ app.get("/api/orders/my-orders/:email", async (req, res) => {
         const orders = await Order.find({
             customerEmail: req.params.email
         }).sort({ createdAt: -1 });
-
+ 
         res.json(orders);
     } catch (err) {
         res.status(500).json({ message: err.message });
@@ -258,13 +264,13 @@ app.get("/api/orders", async (req, res) => {
 app.get("/api/orders/:id", async (req, res) => {
   try {
     const order = await Order.findById(req.params.id);
-
+ 
     if (!order) {
       return res.status(404).json({ error: "Order not found" });
     }
-
+ 
     res.json(order);
-
+ 
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
@@ -273,12 +279,12 @@ app.get("/api/orders/:id", async (req, res) => {
 app.get("/api/tables/status", async (req, res) => {
   try {
     const totalTables = 10; // మీ restaurant లో ఎన్ని టేబుల్స్ ఉన్నాయో ఇక్కడ మార్చండి
-
+ 
     // ఇంకా "Served" కాని ప్రతి ఆర్డర్‌ని తీసుకోండి (active orders)
     const activeOrders = await Order.find({
       status: { $ne: "Served" }
     }).sort({ placedAt: -1 });
-
+ 
     // ప్రతి table number కి, దాని లేటెస్ట్ active ఆర్డర్ మ్యాప్ చేయండి
     const tableMap = {};
     activeOrders.forEach(order => {
@@ -294,7 +300,7 @@ app.get("/api/tables/status", async (req, res) => {
         };
       }
     });
-
+ 
     // 1 నుండి totalTables వరకు ప్రతి టేబుల్ స్టేటస్ build చేయండి
     const tables = [];
     for (let i = 1; i <= totalTables; i++) {
@@ -305,7 +311,7 @@ app.get("/api/tables/status", async (req, res) => {
         tables.push({ tableNumber: i, occupied: false });
       }
     }
-
+ 
     res.json(tables);
   } catch (err) {
     res.status(500).json({ error: err.message });
@@ -314,17 +320,17 @@ app.get("/api/tables/status", async (req, res) => {
 // PUT /api/orders/:id — update order status
 app.put("/api/orders/:id", async (req, res) => {
   try {
-
+ 
     const { status } = req.body;
-
+ 
     const updatedOrder = await Order.findByIdAndUpdate(
       req.params.id,
       { status: status },
       { new: true }
     );
-
+ 
     res.json(updatedOrder);
-
+ 
   } catch (err) {
     res.status(500).json({
       error: err.message
@@ -333,37 +339,37 @@ app.put("/api/orders/:id", async (req, res) => {
 });
 // Admin Login API
 app.post("/api/admin/login", (req, res) => {
-
+ 
     const { username, password } = req.body;
-
-
+ 
+ 
     // Admin credentials
     const adminUsername = "admin";
     const adminPassword = "12345";
-
-
+ 
+ 
     if (username === adminUsername && password === adminPassword) {
-
+ 
         res.json({
             success: true
         });
-
+ 
     } 
     
     else {
-
+ 
         res.json({
             success: false
         });
     }
-
+ 
 });
-
+ 
 // PATCH /api/orders/:id/status — update order status (Received/Preparing/Ready/Served)
 app.patch("/api/orders/:id/status", (req, res) => {
   const order = orders.find(o => o.id === Number(req.params.id));
   if (!order) return res.status(404).json({ error: "Order not found" });
-
+ 
   const { status } = req.body;
   const valid = ["Received", "Preparing", "Ready", "Served"];
   if (!valid.includes(status)) {
@@ -372,53 +378,53 @@ app.patch("/api/orders/:id/status", (req, res) => {
   order.status = status;
   res.json(order);
 });
-
+ 
 // GET /api/menu/popular — bonus automation: best-selling items
 app.get("/api/menu/popular", async (req, res) => {
-
+ 
     try {
-
+ 
         const popular = await Menu.find()
             .sort({ timesOrdered: -1 })
             .limit(5);
-
+ 
         res.json(popular);
-
+ 
     } catch (err) {
-
+ 
         res.status(500).json({
             error: err.message
         });
-
+ 
     }
-
+ 
 });
 // Register User
 app.post("/api/register", async (req, res) => {
   try {
     const { name, email, password } = req.body;
-
+ 
 console.log(req.body);
-
+ 
     const existingUser = await User.findOne({ email });
-
+ 
     if (existingUser) {
       return res.status(400).json({ error: "Email already registered" });
     }
-
+ 
     const hashedPassword = await bcrypt.hash(password, 10);
-
+ 
     const user = await User.create({
   name,
   email,
   password: hashedPassword,
   role: "customer"
 });
-
+ 
     res.status(201).json({
       message: "User registered successfully"
     });
-
+ 
   } catch (err) {
     console.error(err);
     res.status(500).json({ error: err.message });
@@ -426,33 +432,33 @@ console.log(req.body);
 });
 // Login User
 app.post("/api/login", async (req, res) => {
-
+ 
     try {
-
+ 
         const { email, password } = req.body;
-
+ 
         console.log("Email entered:", email);
-
+ 
         const user = await User.findOne({ email });
-
+ 
         console.log("User found:", user);
-
+ 
         if (!user) {
             return res.status(400).json({
                 error: "User not found"
             });
         }
-
+ 
         const match = await bcrypt.compare(password, user.password);
-
+ 
         console.log("Password Match:", match);
-
+ 
         if (!match) {
             return res.status(400).json({
                 error: "Invalid Password"
             });
         }
-
+ 
         res.json({
     message: "Login Successful",
     user: {
@@ -461,45 +467,45 @@ app.post("/api/login", async (req, res) => {
         role: user.role
     }
 });
-
+ 
     } catch (err) {
-
+ 
         console.error(err);
-
+ 
         res.status(500).json({
             error: err.message
         });
-
+ 
     }
-
+ 
 });
 // ---------- Save Customer Rating ----------
-
+ 
 app.post("/api/rating", async (req, res) => {
-
+ 
     try {
-
+ 
         const rating = new Rating(req.body);
-
+ 
         await rating.save();
-
+ 
         res.json({
             success: true,
             message: "Rating Saved"
         });
-
+ 
     }
-
+ 
     catch(err){
-
+ 
         console.log(err);
-
+ 
         res.status(500).json({
             error:"Unable to save rating"
         });
-
+ 
     }
-
+ 
 });
 app.listen(PORT, () => {
   console.log(`Spice Ledger server running → http://localhost:${PORT}`);
