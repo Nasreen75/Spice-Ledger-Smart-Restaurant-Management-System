@@ -2,11 +2,15 @@
 <html>
 <head>
     <title>Spice Ledger - Register</title>
+    <link rel="stylesheet" href="style.css">
 </head>
 
-<body>
+<body class="login-page">
 
-<h2>Create Admin Account</h2>
+<div class="login-container">
+
+<h1>🍽️ Spice Ledger</h1>
+<h2>Create Your Account</h2>
 
 <form id="registerForm">
 
@@ -16,7 +20,6 @@
         placeholder="Enter Name"
         required
     >
-    <br><br>
 
     <input
         type="email"
@@ -24,7 +27,6 @@
         placeholder="Enter Email"
         required
     >
-    <br><br>
 
     <input
         type="password"
@@ -32,18 +34,22 @@
         placeholder="Enter Password"
         required
     >
-    <br><br>
 
     <button type="submit">
     Create Account
-</button>
- <p id="message"></p>
-</form>
-<br>
+    </button>
 
+    <p id="message"></p>
+
+</form>
+
+<div class="login-links">
 <a href="login.html">
 Already have an account? Login
 </a>
+</div>
+
+</div>
 
 <script src="register.js"></script>
 

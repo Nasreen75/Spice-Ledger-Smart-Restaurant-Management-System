@@ -58,9 +58,9 @@ const DISCOUNT_RATE = 0.10;
 const GST_RATE = 0.05;
 const LOYALTY_RUPEES_PER_POINT = 50; // 1 loyalty point per ₹50 spent
 
-function computeBill(items) {
-  const lineItems = items.map(({ id, qty }) => {
-    const item = menu.find(m => m.id === id);
+async function computeBill(items) {
+  const lineItems = await Promise.all(items.map(async ({ id, qty }) => {
+    const item = await Menu.findOne({ id: id });
     if (!item) throw new Error(`Menu item ${id} not found`);
     if (qty <= 0) throw new Error(`Invalid quantity for ${item.name}`);
     return {
@@ -70,7 +70,7 @@ function computeBill(items) {
       qty,
       lineTotal: item.price * qty,
     };
-  });
+  }));
 
   const subtotal = lineItems.reduce((sum, li) => sum + li.lineTotal, 0);
   const discountApplied = subtotal >= DISCOUNT_THRESHOLD;
@@ -182,21 +182,20 @@ app.post("/api/menu", async (req, res) => {
     }
 
 });
-app.post("/api/bill/preview", (req, res) => {
+app.post("/api/bill/preview", async (req, res) => {   // <-- async add చెయ్యి ఇక్కడ
   try {
     const { items } = req.body;
-
-    console.log("Items received:", items);   // <-- Add this
+    console.log("Items received:", items);
 
     if (!Array.isArray(items) || items.length === 0) {
       return res.status(400).json({ error: "No items provided" });
     }
 
-    const bill = computeBill(items);
+    const bill = await computeBill(items);   // ఇది సరైనదే
     res.json(bill);
 
   } catch (err) {
-    console.error("Bill Error:", err);       // <-- Add this
+    console.error("Bill Error:", err);
     res.status(400).json({ error: err.message });
   }
 });
@@ -208,7 +207,7 @@ app.post("/api/orders", async (req, res) => {
     if (!Array.isArray(items) || items.length === 0) {
       return res.status(400).json({ error: "Cannot place an empty order" });
     }
-    const bill = computeBill(items);
+    const bill = await computeBill(items);   // ఇక్కడ కూడా await add చెయ్యి
 
     for (const { id, qty } of items) {
 
