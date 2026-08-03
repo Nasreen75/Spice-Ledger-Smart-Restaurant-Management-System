@@ -1,0 +1,90 @@
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Segoe UI',sans-serif;
+}
+
+/* ===========================
+   Sidebar
+=========================== */
+
+.sidebar{
+
+    position:fixed;
+
+    top:0;
+
+    left:0;
+
+    width:240px;
+
+    height:100vh;
+
+    background:#0f172a;
+
+    padding:25px;
+
+    color:white;
+
+}
+
+.sidebar h2{
+
+    text-align:center;
+
+    color:#fbbf24;
+
+    margin-bottom:35px;
+
+    font-size:28px;
+
+}
+
+.sidebar a{
+
+    display:block;
+
+    text-decoration:none;
+
+    color:white;
+
+    padding:14px 18px;
+
+    margin-bottom:12px;
+
+    border-radius:10px;
+
+    transition:.3s;
+
+    font-size:17px;
+
+}
+
+.sidebar a:hover{
+
+    background:#0f766e;
+
+}
+
+.sidebar a.active{
+
+    background:#14b8a6;
+
+    color:white;
+
+    font-weight:bold;
+
+}
+
+/* ===========================
+   Main Content
+=========================== */
+
+.main{
+
+    margin-left:260px;
+
+    padding:30px;
+
+}

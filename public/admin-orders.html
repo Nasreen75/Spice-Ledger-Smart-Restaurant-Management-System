@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+    <title>Admin Orders</title>
+
+    <link rel="stylesheet" href="style.css">
+
+    <link rel="stylesheet" href="sidebar.css">
+
+</head>
+
+<body>
+
+<div class="orders-container">
+
+<header class="orders-header">
+
+<h1>🍽️ Spice Ledger</h1>
+
+<p>Restaurant Order Management</p>
+
+</header>
+
+
+<nav class="top-nav">
+
+<a href="admin.html">🏠 Dashboard</a>
+
+<a href="admin-menu.html">🍴 Menu</a>
+
+<a class="active" href="admin-orders.html">📋 Orders</a>
+
+<a href="kitchen.html">👨‍🍳 Kitchen</a>
+
+<a href="reports.html">📊 Reports</a>
+
+<a href="login.html">🚪 Logout</a>
+
+</nav>
+
+
+<section class="toolbar">
+
+<select id="statusFilter" onchange="filterOrders()">
+
+<option value="All">📋 All Orders</option>
+
+<option value="Received">🟡 Received</option>
+
+<option value="Preparing">🔵 Preparing</option>
+
+<option value="Ready">🟢 Ready</option>
+
+<option value="Completed">✅ Completed</option>
+
+</select>
+
+
+<input
+
+type="text"
+
+id="searchBox"
+
+placeholder="🔍 Search Customer"
+
+onkeyup="filterOrders()"
+
+>
+
+</section>
+
+
+<h2 class="section-title">
+
+📈 Restaurant Dashboard
+
+</h2>
+
+
+<div class="stats-container">
+
+<div class="card">
+
+<h4>📋 Orders</h4>
+
+<h2 id="totalOrders">0</h2>
+
+</div>
+
+<div class="card">
+
+<h4>💰 Revenue</h4>
+
+<h2>₹<span id="totalRevenue">0</span></h2>
+
+</div>
+
+<div class="card">
+
+<h4>🟡 Received</h4>
+
+<h2 id="receivedOrders">0</h2>
+
+</div>
+
+<div class="card">
+
+<h4>🔵 Preparing</h4>
+
+<h2 id="preparingOrders">0</h2>
+
+</div>
+
+<div class="card">
+
+<h4>🟢 Ready</h4>
+
+<h2 id="readyOrders">0</h2>
+
+</div>
+
+<div class="card">
+
+<h4>✅ Completed</h4>
+
+<h2 id="completedOrders">0</h2>
+
+</div>
+
+<div class="card">
+
+<h4>⭐ Most Ordered</h4>
+
+<h2 id="mostOrderedItem">-</h2>
+
+</div>
+
+<div class="card">
+
+<h4>👤 Top Customer</h4>
+
+<h2 id="topCustomer">-</h2>
+
+</div>
+
+</div>
+
+</div>   <!-- End of stats-container -->
+
+<div class="quick-actions">
+
+    <button class="action-btn"
+        onclick="window.location.href='admin-menu.html'">
+        🍴 Manage Menu
+    </button>
+
+    <button class="action-btn"
+        onclick="window.location.href='reports.html'">
+        📊 Reports
+    </button>
+
+    <button class="action-btn"
+        onclick="window.location.href='kitchen.html'">
+        👨‍🍳 Kitchen
+    </button>
+
+    <button class="action-btn"
+        onclick="window.scrollTo({top:document.body.scrollHeight,behavior:'smooth'})">
+        📋 Customer Orders
+    </button>
+
+</div>
+<div class="activity-card">
+
+    <h2>📢 Recent Activity</h2>
+
+    <ul class="activity-list">
+
+        <li>✅ New Order Received</li>
+
+        <li>👨‍🍳 Kitchen Started Preparing Order</li>
+
+        <li>🍽 Order Marked Ready</li>
+
+        <li>💰 Revenue Updated Automatically</li>
+
+    </ul>
+
+</div>
+<h2 class="section-title">
+
+<div class="orders-title-bar">
+
+    <h2>📋 Customer Orders</h2>
+
+    <span class="live-status">🟢 Live Orders</span>
+
+</div>
+
+<div class="table-container">
+
+<table class="orders-table">
+
+<thead>
+
+<tr>
+
+<th>🆔 Order ID</th>
+<th>👤 Customer</th>
+<th>🍽️ Ordered Items</th>
+<th>💰 Total</th>
+<th>🕒 Time</th>
+<th>📌 Status</th>
+<th>⚙️ Action</th>
+
+</tr>
+
+</thead>
+
+<tbody id="ordersTable">
+
+</tbody>
+
+</table>
+
+</div>
+</div>
+<div id="toast" class="toast"></div>
+<script>
+if (localStorage.getItem("adminLoggedIn") !== "true") {
+    window.location.href = "admin-login.html";
+}
+let allOrders = [];
+// Load orders from backend
+fetch("/api/orders")
+.then(response => response.json())
+.then(orders => {
+allOrders = orders;
+    let table = document.getElementById("ordersTable");
+orders.forEach((order, index) => {
+
+    table.innerHTML += `
+    <tr>
+        <tr>
+
+    <td>
+        ${order.customerName}
+    </td>n
+
+
+        <td>
+            ${order.customerName}
+        </td>
+
+        <td>
+            ${order.lineItems.map(item =>
+                item.name + " x " + item.qty
+            ).join("<br>")}
+        </td>
+
+        <td>
+            ₹${order.grandTotal}
+        </td>
+
+        <td>
+            ${new Date(order.createdAt || Date.now()).toLocaleTimeString()}
+        </td>
+
+        <td>
+            ${order.status}
+        </td>
+
+        <td>
+            ${getNextButton(order)}
+        </td>
+
+    </tr>
+    `;
+
+});
+         updateStatistics();
+
+    filterOrders();
+
+    });
+
+// Update order status
+function updateStatus(orderId, newStatus) {
+
+    fetch(`/api/orders/${orderId}`, {
+
+        method: "PUT",
+
+        headers: {
+            "Content-Type": "application/json"
+        },
+
+        body: JSON.stringify({
+            status: newStatus
+        })
+
+    })
+
+    .then(response => response.json())
+
+    .then(data => {
+
+    showToast("Order status updated successfully!");
+
+    setTimeout(() => {
+        location.reload();
+    }, 3000);
+
+})
+
+    .catch(error => {
+
+        console.log("Update error:", error);
+
+    });
+
+}
+// Dynamic buttons based on status
+function getNextButton(order) {
+
+
+    if (order.status === "Received") {
+
+        return `
+        <button onclick="updateStatus('${order._id}', 'Preparing')">
+            Start Preparing
+        </button>
+        `;
+
+    }
+
+
+    else if (order.status === "Preparing") {
+
+        return `
+        <button onclick="updateStatus('${order._id}', 'Ready')">
+            Mark Ready
+        </button>
+        `;
+
+    }
+
+
+    else if (order.status === "Ready") {
+
+        return `
+        <button onclick="updateStatus('${order._id}', 'Completed')">
+            Complete Order
+        </button>
+        `;
+
+    }
+
+
+    else {
+
+        return "Completed";
+
+    }
+}
+function updateStatistics() {
+
+    document.getElementById("totalOrders").textContent = allOrders.length;
+let totalRevenue = 0;
+
+allOrders.forEach(order => {
+    totalRevenue += order.grandTotal;
+});
+
+document.getElementById("totalRevenue").textContent = "₹" + totalRevenue;
+let itemCounts = {};
+
+allOrders.forEach(order => {
+
+    order.lineItems.forEach(item => {
+
+        if (itemCounts[item.name]) {
+            itemCounts[item.name] += item.qty;
+        } else {
+            itemCounts[item.name] = item.qty;
+        }
+
+    });
+
+});
+
+let mostOrdered = "-";
+let maxCount = 0;
+
+for (let item in itemCounts) {
+
+    if (itemCounts[item] > maxCount) {
+        maxCount = itemCounts[item];
+        mostOrdered = item;
+    }
+
+}
+
+document.getElementById("mostOrderedItem").textContent = mostOrdered;
+  let customerCounts = {};
+
+allOrders.forEach(order => {
+
+    if (customerCounts[order.customerName]) {
+        customerCounts[order.customerName]++;
+    } else {
+        customerCounts[order.customerName] = 1;
+    }
+
+});
+
+let topCustomer = "-";
+let maxOrders = 0;
+
+for (let customer in customerCounts) {
+
+    if (customerCounts[customer] > maxOrders) {
+        maxOrders = customerCounts[customer];
+        topCustomer = customer;
+    }
+
+}
+
+document.getElementById("topCustomer").textContent = topCustomer;
+    document.getElementById("receivedOrders").textContent =
+        allOrders.filter(order => order.status === "Received").length;
+
+    document.getElementById("preparingOrders").textContent =
+        allOrders.filter(order => order.status === "Preparing").length;
+
+    document.getElementById("readyOrders").textContent =
+        allOrders.filter(order => order.status === "Ready").length;
+
+    document.getElementById("completedOrders").textContent =
+        allOrders.filter(order => order.status === "Completed").length;
+
+}
+
+
+function logout() {
+
+    localStorage.removeItem("adminLoggedIn");
+
+    window.location.href = "admin-login.html";
+
+}
+function filterOrders() {
+
+    let selectedStatus = document.getElementById("statusFilter").value;
+let searchText = document
+    .getElementById("searchBox")
+    .value
+    .toLowerCase();
+    let table = document.getElementById("ordersTable");
+
+    table.innerHTML = "";
+
+    let filteredOrders;
+
+    filteredOrders = allOrders.filter(order => {
+
+    let matchesStatus =
+        selectedStatus === "All" ||
+        order.status === selectedStatus;
+
+    let matchesSearch =
+        order.customerName.toLowerCase().includes(searchText);
+
+    return matchesStatus && matchesSearch;
+
+});
+
+    filteredOrders.forEach(order => {
+
+        table.innerHTML += `
+        <tr>
+
+            <td>${order.customerName}</td>
+
+            <td>
+                ${order.lineItems.map(item =>
+                    item.name + " x " + item.qty
+                ).join("<br>")}
+            </td>
+
+            <td>${order.grandTotal}</td>
+
+           <td>
+    <span class="status ${order.status}">
+        ${order.status}
+    </span>
+</td>
+
+            <td>${getNextButton(order)}</td>
+
+        </tr>
+        `;
+
+    });
+
+}
+function showToast(message){
+    const toast=document.getElementById("toast");
+
+    toast.innerText=message;
+    toast.style.display="block";
+
+    setTimeout(function(){
+        toast.style.display="none";
+    },3000);
+}
+
+console.log("showToast called");
+window.onload = function () {
+    showToast("Testing Toast");
+};
+</script>
+</body>
+</html>

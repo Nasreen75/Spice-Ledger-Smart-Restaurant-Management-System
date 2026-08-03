@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Spice Ledger</title>
+
+    <style>
+        html,
+        body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+        }
+
+        #content {
+            width: 100%;
+            height: 100vh;
+        }
+    </style>
+</head>
+
+<body>
+
+<div id="content">
+
+</div>
+
+<script>
+
+async function loadPage(page){
+
+    const response = await fetch(page);
+
+    const html = await response.text();
+
+    document.getElementById("content").innerHTML = html;
+
+}
+
+loadPage("login.html");
+
+</script>
+
+</body>
+
+</html>

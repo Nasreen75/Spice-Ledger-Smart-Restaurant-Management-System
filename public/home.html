@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Spice Ledger — Menu &amp; Auto Bill</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600;700&family=Work+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="brand">
+      <span class="brand-mark">SL</span>
+      <div>
+        <h1>Spice Ledger</h1>
+        <p class="tagline">Spice it. Order it. Love it.</p>
+      </div>
+    </div>
+    <div class="header-fields">
+  <label>Table No.
+    <input type="text" id="tableNumber" placeholder="e.g. 7" />
+  </label>
+  <label>Name
+    <input type="text" id="customerName" placeholder="e.g. Guest" />
+  </label>
+  <a href="login.html" style="align-self:center; font-size:14px; color:#ff6b00;">Admin Login</a>
+</div>
+  </header>
+
+  <main class="layout">
+    <section class="menu-pane">
+     <nav class="category-tabs" id="categoryTabs" aria-label="Menu categories"></nav>
+
+<div class="search-box">
+    <input
+        type="text"
+        id="searchInput"
+        placeholder="Search menu..."
+    >
+</div>
+<div class="filter-buttons">
+    <button id="allBtn">All</button>
+    <button id="vegBtn">Veg</button>
+    <button id="nonVegBtn">Non-Veg</button>
+</div>
+
+
+      <div class="menu-grid" id="menuGrid">
+        <p class="loading">Loading menu…</p>
+      </div>
+    </section>
+
+    <aside class="receipt-pane">
+      <div class="receipt" id="receipt">
+        <div class="receipt-top-edge" aria-hidden="true"></div>
+        <div class="receipt-body">
+          <div class="receipt-heading">
+            <h2>SPICE LEDGER</h2>
+            <p>Order Ticket</p>
+            <p class="receipt-meta" id="receiptMeta">— · —</p>
+          </div>
+          <div class="receipt-divider"></div>
+          <ul class="receipt-lines" id="receiptLines">
+            <li class="receipt-empty">No items yet. Tap a dish to add it.</li>
+          </ul>
+          <div class="receipt-divider"></div>
+          <div class="receipt-totals" id="receiptTotals">
+            <div class="row"><span>Subtotal</span><span id="subtotalVal">₹0</span></div>
+            <div class="row discount-row" id="discountRow" hidden><span>Auto-discount (10%)</span><span id="discountVal">−₹0</span></div>
+            <div class="row"><span>GST (5%)</span><span id="taxVal">₹0</span></div>
+            <div class="receipt-divider dashed"></div>
+            <div class="row total-row"><span>TOTAL</span><span id="totalVal">₹0</span></div>
+            <div class="row loyalty-row"><span>Loyalty pts earned</span><span id="loyaltyVal">0</span></div>
+          </div>
+          <button class="place-order-btn" id="placeOrderBtn">Place Order</button>
+          <button class="print-bill-btn" id="printBillBtn">
+    Print Bill
+</button>
+
+          <p class="receipt-note" id="receiptNote"></p>
+        </div>
+        <div class="receipt-tear" aria-hidden="true"></div>
+      </div>
+
+      
+      <div class="orders-toggle">
+
+    <button id="viewOrdersBtn">
+        Kitchen / Order History →
+    </button>
+
+    <button id="myOrdersBtn">
+        My Orders
+    </button>
+    <div id="trackOrderBox" class="card">
+    <h3>Track My Latest Order</h3>
+
+    <p>
+        Status:
+        <span id="latestOrderStatus">No order placed</span>
+    </p>
+
+    <button id="refreshStatusBtn">
+        Refresh Status
+    </button>
+</div>
+
+</div>
+    </aside>
+  </main>
+
+  <div class="modal-backdrop" id="ordersModalBackdrop" hidden>
+    <div class="modal">
+      <div class="modal-head">
+        <h2>All Orders</h2>
+        <button class="modal-close" id="closeOrdersBtn">✕</button>
+      </div>
+      <div class="modal-body" id="ordersList"></div>
+    </div>
+  </div>
+  
+<div id="ratingBox" class="card" style="display:none; margin-top:20px;">
+    <h3>⭐ Rate Your Experience</h3>
+
+    <p>How was your food and service?</p>
+
+    <div id="starContainer">
+        <span class="star" data-value="1">☆</span>
+        <span class="star" data-value="2">☆</span>
+        <span class="star" data-value="3">☆</span>
+        <span class="star" data-value="4">☆</span>
+        <span class="star" data-value="5">☆</span>
+    </div>
+
+    <button id="submitRatingBtn">
+        Submit Rating
+    </button>
+</div>
+<!-- SweetAlert2 -->
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<!-- Main JavaScript -->
+<script src="app.js"></script>
+
+</body>
+</html>

@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Kitchen Dashboard</title>
+    <style>
+
+.Received {
+    background-color: #fff3cd;
+}
+
+.Preparing {
+    background-color: #cfe2ff;
+}
+
+.Ready {
+    background-color: #d1e7dd;
+}
+
+.Served {
+    background-color: #f8f9fa;
+}
+
+</style>
+</head>
+
+<body>
+
+<h1>Kitchen Dashboard</h1>
+
+<table border="1" cellpadding="10">
+
+<thead>
+<tr>
+    <th>Order ID</th>
+    <th>Customer</th>
+    <th>Table</th>
+    <th>Items</th>
+    <th>Time</th>
+    <th>Status</th>
+</tr>
+</thead>
+
+<tbody id="orderTable">
+
+</tbody>
+
+</table>
+
+
+<script>
+
+async function loadOrders() {
+
+    const response = await fetch("/api/orders");
+
+    const orders = await response.json();
+      orders.sort((a, b) => new Date(b.placedAt) - new Date(a.placedAt));
+
+    const table = document.getElementById("orderTable");
+
+    table.innerHTML = "";
+
+
+    orders.forEach(order => {
+
+        table.innerHTML += `
+
+        <tr class="${order.status}">
+
+        <td>${order._id}</td>
+
+        <td>${order.customerName}</td>
+
+        <td>${order.tableNumber}</td>
+          <td>
+${order.lineItems.map(item => item.name).join(", ")}
+</td> 
+     <td>
+${new Date(order.placedAt).toLocaleTimeString()}
+</td>
+        <td>
+
+<select onchange="updateStatus('${order._id}', this.value)">
+
+<option value="Received" ${order.status === "Received" ? "selected" : ""}>
+Received
+</option>
+
+<option value="Preparing" ${order.status === "Preparing" ? "selected" : ""}>
+Preparing
+</option>
+
+<option value="Ready" ${order.status === "Ready" ? "selected" : ""}>
+Ready
+</option>
+
+<option value="Served" ${order.status === "Served" ? "selected" : ""}>
+Served
+</option>
+
+</select>
+
+</td>
+
+        </tr>
+
+        `;
+
+    });
+
+}
+async function updateStatus(id, status) {
+
+    const response = await fetch(`/api/orders/${id}`, {
+
+        method: "PUT",
+
+        headers: {
+            "Content-Type": "application/json"
+        },
+
+        body: JSON.stringify({
+            status: status
+        })
+
+    });
+
+    const result = await response.json();
+
+    alert("Status Updated");
+
+    loadOrders();
+
+}
+
+loadOrders();
+setInterval(loadOrders, 5000);
+</script>
+
+
+</body>
+
+</html>
