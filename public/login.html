@@ -55,7 +55,6 @@ Create New Account
 
 
 <script>
-
 async function login(){
 
     const email = document.getElementById("email").value;
@@ -68,8 +67,10 @@ async function login(){
     });
 
     const result = await response.json();
-     console.log("Role received:", result.user.role);
+
     if(response.ok){
+
+        console.log("Role received:", result.user.role);
 
         localStorage.setItem("loggedIn", "true");
         localStorage.setItem("customerEmail", result.user.email);
@@ -83,7 +84,7 @@ async function login(){
         }
     }
     else{
-        document.getElementById("message").textContent = result.error;
+        document.getElementById("message").textContent = result.error || "Login failed. Please check your credentials.";
     }
 }
 

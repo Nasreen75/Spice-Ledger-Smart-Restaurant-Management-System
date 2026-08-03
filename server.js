@@ -9,7 +9,7 @@ const express = require("express");
 const path = require("path");
 const cors = require("cors");
 require("./config");
-const Menu = require("./models/menu");
+const Menu = require("./models/Menu");  
 const Order = require("./models/Order");
 const User = require("./models/User");
 const Rating = require("./models/Rating");

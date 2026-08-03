@@ -1,5 +1,5 @@
 require("./config");
-const Menu = require("./models/Menu");
+const Menu = require("./models/menu");
 
 const menu = [
   { id: 1, name: "Paneer Tikka", desc: "Chargrilled cottage cheese with spices", price: 220, category: "Starter", veg: true, timesOrdered: 0 },
